@@ -11,6 +11,8 @@
         return 0;                           \
     }
 
+#define PUT_LT m_buff.pushback('\0'); m_buff.resize(m_buff.size() - 1);
+
 void stream_t::ctor()
 {
     if (m_init)
@@ -84,6 +86,8 @@ size_t stream_t::in_c (char c)
 
     m_buff.pushback(c);
 
+    PUT_LT
+
     return m_buff.size();
 }
 
@@ -99,6 +103,8 @@ size_t stream_t::in_str (const char* src, size_t maxlen)
 
     size_t len = strnlen(src, maxlen);
     m_buff.pushrange(src, len);
+
+    PUT_LT
 
     return len;
 }
@@ -123,6 +129,8 @@ size_t stream_t::in_file (FILE* fp)
     m_buff.resize(old_size + len);
 
     fread(m_buff.see(old_size), sizeof(char), len, fp);
+
+    PUT_LT
 
     return len;
 }
@@ -197,6 +205,9 @@ int stream_t::ovw_c (char c)
     {
         m_buff.pushback(c);
         m_cur++;
+
+        PUT_LT
+
         return EOF;
     }
 
@@ -231,6 +242,8 @@ size_t stream_t::ovw_str (const char* src, size_t maxlen)
     char* pos = m_buff.see(m_cur);
     memcpy(pos, src, len);
 
+    PUT_LT
+
     if (do_autoshift)
     {
         m_cur += len;
@@ -260,6 +273,8 @@ size_t stream_t::ovw_file (FILE* fp)
     }
 
     fread(m_buff.see(m_cur), sizeof(char), len, fp);
+
+    PUT_LT
 
     return len;
 }

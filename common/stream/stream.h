@@ -1,6 +1,7 @@
 #ifndef STREAM_H
 #define STREAM_H
 
+#include <stdio.h>
 #include <stdlib.h>
 #include "myvec.h"
 
@@ -31,7 +32,7 @@ public:
     size_t ovw_str  (const char* src, size_t maxlen = -1lu); // Reads up to '\0' by default
     size_t ovw_file (FILE* fp);
 
-    int scan(const char* format, ...) const;
+    int scan (const char* format, ...) const;
 
     bool do_autoshift; // true by default
 

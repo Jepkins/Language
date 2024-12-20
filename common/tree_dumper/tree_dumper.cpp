@@ -8,7 +8,7 @@
 
 static char html_filename[] = "/dumps.html";
 
-int tree_dumper::start (const char* dump_dir)
+int tree_dumper_t::start (const char* dump_dir)
 {
     if (strnlen(dump_dir, MAX_NAME_LEN) == MAX_NAME_LEN)
     {
@@ -54,7 +54,7 @@ int tree_dumper::start (const char* dump_dir)
     return 0;
 }
 
-int tree_dumper::new_dump(node_t* root, const char reason[], code_position_t from)
+int tree_dumper_t::new_dump(node_t* root, const char reason[], code_position_t from)
 {
     if (root == nullptr)
     {
@@ -63,7 +63,7 @@ int tree_dumper::new_dump(node_t* root, const char reason[], code_position_t fro
     }
     if (m_started == false)
     {
-        ERRMSG("duming not m_started (try calling tree_dumper::start())");
+        ERRMSG("dumping not m_started (try calling tree_dumper_t::start())");
         return -2;
     }
 
@@ -75,7 +75,7 @@ int tree_dumper::new_dump(node_t* root, const char reason[], code_position_t fro
     return 0;
 }
 
-void tree_dumper::end()
+void tree_dumper_t::end()
 {
     if (m_started)
     {
@@ -85,7 +85,7 @@ void tree_dumper::end()
     m_started = false;
 }
 
-void tree_dumper::dot_entries_recoursion(node_t* nd, FILE* dot_fp)
+void tree_dumper_t::dot_entries_recoursion(node_t* nd, FILE* dot_fp)
 {
     if (!nd)
         return;
@@ -94,7 +94,7 @@ void tree_dumper::dot_entries_recoursion(node_t* nd, FILE* dot_fp)
     dot_entries_recoursion(nd->right, dot_fp);
     dot_node_entry(nd, dot_fp);
 }
-void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
+void tree_dumper_t::dot_node_entry(node_t* nd, FILE* dot_fp)
 {
     size_t color = CL_LIGHT_YELLOW;
     if (!nd->left && !nd->right)
@@ -131,7 +131,7 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
     }
 }
 
-int tree_dumper::new_dot(node_t* root)
+int tree_dumper_t::new_dot(node_t* root)
 {
     char dot_name[MAX_NAME_LEN+20] = {};
     sprintf(dot_name, "%s%4s%lu%4s", m_dot_dir, "/img", m_dump_num, ".dot");
@@ -157,7 +157,7 @@ int tree_dumper::new_dot(node_t* root)
     return 0;
 }
 
-int tree_dumper::new_htm(const char reason[], code_position_t from)
+int tree_dumper_t::new_htm(const char reason[], code_position_t from)
 {
     fprintf( m_htm_fp, "<pre style = \"margin-left: 10px; font-size: 20;\">\n");
     fprintf( m_htm_fp, "TREE DUMP (called from %s:%d in function %s, reason: %s, num = %lu)\n",

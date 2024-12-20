@@ -1,5 +1,5 @@
 CC = clang++
-CFLAGS = -c -D _DEBUG -std=c++20 -O0 -fsanitize=address -MP -MMD
+CFLAGS = -c -D _DEBUG -std=c++2a -O0 -fsanitize=address -MP -MMD
 LDFLAGS = -fsanitize=address
 
 BUILD_DIR = build

@@ -6,7 +6,7 @@
 #include "macro_helper.h"
 
 #define MAX_NAME_LEN 100
-class tree_dumper {
+class tree_dumper_t {
 public:
     int start (const char* dump_dir);
     int new_dump (node_t* root, const char reason[] = "unknown", code_position_t from = {});
