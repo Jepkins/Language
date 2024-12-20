@@ -54,11 +54,11 @@ int tree_dumper_t::start (const char* dump_dir)
     return 0;
 }
 
-int tree_dumper_t::new_dump(node_t* root, const char reason[], code_position_t from)
+int tree_dumper_t::new_dump(tok_tree_t* tree, const char reason[], code_position_t from)
 {
-    if (root == nullptr)
+    if (tree == nullptr || tree->root == nullptr)
     {
-        ERRMSG("root == nullptr!");
+        ERRMSG("invalid tree!");
         return -1;
     }
     if (m_started == false)
@@ -67,7 +67,7 @@ int tree_dumper_t::new_dump(node_t* root, const char reason[], code_position_t f
         return -2;
     }
 
-    new_dot(root);
+    new_dot(tree);
     new_htm(reason, from);
 
     fflush(m_htm_fp);
@@ -85,20 +85,18 @@ void tree_dumper_t::end()
     m_started = false;
 }
 
-void tree_dumper_t::dot_entries_recoursion(node_t* nd, FILE* dot_fp)
+void tree_dumper_t::dot_entries_recoursion(tok_tree_t* tree, node_t* nd, FILE* dot_fp)
 {
     if (!nd)
         return;
 
-    dot_entries_recoursion(nd->left,  dot_fp);
-    dot_entries_recoursion(nd->right, dot_fp);
-    dot_node_entry(nd, dot_fp);
+    dot_entries_recoursion(tree, nd->left,  dot_fp);
+    dot_entries_recoursion(tree, nd->right, dot_fp);
+    dot_node_entry(tree, nd, dot_fp);
 }
-void tree_dumper_t::dot_node_entry(node_t* nd, FILE* dot_fp)
+void tree_dumper_t::dot_node_entry(tok_tree_t* tree, node_t* nd, FILE* dot_fp)
 {
-    size_t color = CL_LIGHT_YELLOW;
-    if (!nd->left && !nd->right)
-        color = CL_LIGHT_GREEN;
+    size_t color = CL_LIGHT_GREEN;
 
     fprintf(dot_fp, "node%p [shape = circle; fillcolor = \"#%.8lX\"; style=filled; fixedsize = true; width = 1.5; height = 1.2; fontsize = 16; label =\"", nd, color);
 
@@ -109,7 +107,7 @@ void tree_dumper_t::dot_node_entry(node_t* nd, FILE* dot_fp)
         break;
 
     case ID:
-        fprintf(dot_fp, "id(%zu)\\n", nd->key.id);
+        fprintf(dot_fp, "id\\n%.*s", static_cast<int>(nd->len), tree->source.see(nd->pos));
         break;
 
     case OPR:
@@ -131,7 +129,7 @@ void tree_dumper_t::dot_node_entry(node_t* nd, FILE* dot_fp)
     }
 }
 
-int tree_dumper_t::new_dot(node_t* root)
+int tree_dumper_t::new_dot(tok_tree_t* tree)
 {
     char dot_name[MAX_NAME_LEN+20] = {};
     sprintf(dot_name, "%s%4s%lu%4s", m_dot_dir, "/img", m_dump_num, ".dot");
@@ -147,7 +145,7 @@ int tree_dumper_t::new_dot(node_t* root)
 
     fprintf(dot_fp, "digraph\n{\nrankdir = TB; bgcolor = \"#%.8X\"; ranksep = 0.6;\n", CL_WHITE);
 
-    dot_entries_recoursion(root, dot_fp);
+    dot_entries_recoursion(tree, tree->root, dot_fp);
 
     fprintf(dot_fp, "}\n");
     fclose(dot_fp);

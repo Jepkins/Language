@@ -15,9 +15,11 @@ class stream_t {
 public:
     void ctor();
     void dtor();
+    bool   eof() const;
     size_t len() const;
     size_t cur() const;
-    char*  see_cur() const;
+    char*  see_cur()       const;
+    char*  see(size_t idx) const;
     size_t seek(seek_pos_t pos, int shift = 0);
 
     size_t in_c    (char c);
@@ -32,7 +34,10 @@ public:
     size_t ovw_str  (const char* src, size_t maxlen = -1lu); // Reads up to '\0' by default
     size_t ovw_file (FILE* fp);
 
-    int scan (const char* format, ...) const;
+    int scan (const char* format, ...) const; // FUCK: make autoshift
+    // FUCK: make print
+
+    size_t skip_space();
 
     bool do_autoshift; // true by default
 

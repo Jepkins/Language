@@ -1,0 +1,7 @@
+var i;
+
+func main (var a, var b)
+{ // 12 opr
+    var c = log(a) + b^2;
+    return c / b;
+}

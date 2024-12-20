@@ -15,7 +15,21 @@ static double factors_collapse_rec (node_t* root);
 #define IS1(node) (node->type == VAL && node->key.val == 1)
 #define IS0(node) (node->type == VAL && node->key.val == 0)
 
-node_t* new_node(node_type_t type, double value)
+void tok_tree_t::ctor()
+{
+    root = nullptr;
+    tokens.ctor();
+    source.ctor();
+}
+
+void tok_tree_t::dtor()
+{
+    delete_branch(root);
+    tokens.dtor();
+    source.dtor();
+}
+
+node_t* new_node(node_type_t type, double value, size_t pos, size_t len)
 {
     node_t* nd = (node_t*) calloc(1, sizeof(node_t));
     if (!nd)
@@ -25,6 +39,8 @@ node_t* new_node(node_type_t type, double value)
     }
 
     nd->type = type;
+    nd->pos = pos;
+    nd->len = len;
     switch (type)
     {
     case VAL:
@@ -67,14 +83,20 @@ int delete_branch(node_t* root)
     return postorder_route(root, free_node);
 }
 
+node_t* copy_node(node_t* orig)
+{
+    node_t* copy = new_node();
+    memcpy(copy, orig, sizeof(*orig));
+
+    return copy;
+}
+
 node_t* copy_tree(node_t* root)
 {
     if (!root)
         return nullptr;
 
-    node_t* new_root = new_node();
-
-    memcpy(new_root, root, sizeof(*root));
+    node_t* new_root = copy_node(root);
 
     new_root->left  = copy_tree(root->left);
     new_root->right = copy_tree(root->right);
@@ -578,38 +600,6 @@ const char* opr_num_to_name(opr_num_t num)
 
     return "";
 }
-
-opr_num_t opr_name_to_num(const char* name)
-{
-    if (!name)
-    {
-        ERRMSG("name == nullptr!");
-        return UNKNOWN_OPR;
-    }
-
-    int func_size = (int) (sizeof(expr_funcs_list) / sizeof(*expr_funcs_list));
-
-    for (int i = 0; i < func_size; i++)
-    {
-        if (strcmp(expr_funcs_list[i].name, name) == 0)
-        {
-            return expr_funcs_list[i].num;
-        }
-    }
-
-    int log_size = (int) (sizeof(log_oprs_list) / sizeof(*log_oprs_list));
-
-    for (int i = 0; i < log_size; i++)
-    {
-        if (strcmp(log_oprs_list[i].name, name) == 0)
-        {
-            return log_oprs_list[i].num;
-        }
-    }
-
-    return UNKNOWN_OPR;
-}
-
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*))
 {

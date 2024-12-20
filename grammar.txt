@@ -1,2 +1,21 @@
+Grammar ::= Glob+ '\0'
+Glob ::= Decl_func | Decl_var';'
 
+ID ::= [var | func]
 
+Decl_func ::= 'func' '(' Par_list ')' Scope
+Call ::= ID.func '(' Exp_list ')'
+Par_list ::= Decl_var {, Decl_var}*
+Exp_list ::= Expr {, Expr}*
+
+Scope ::= '{' {OPR ';'}* '}'
+OPR ::= RET | Decl_var | IF | WHILE | Call | Asnt
+Decl_var ::= 'var' ID.var {'=' Expr}?
+Asnt ::= ID.var '=' Expr
+RET ::= 'return' Expr // NOTE: ?
+IF ::= 'if' '(' Expr ')' Scope
+WHILE ::= 'while' '(' Expr ')' Scope
+
+Expr ::= T {['+''-'] T}*
+T ::= P {['*''/'] P}*
+P ::= '-'? {'('Expr')' | NUM | Expr_func | Call | ID.var} {'^'P}?

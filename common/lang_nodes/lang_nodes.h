@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "myvec.h"
 #include "mystack.h"
+#include "stream.h"
 
 
 //============================
@@ -51,17 +52,22 @@ enum opr_num_t {
     UNKNOWN_OPR,
 
 // logic
+    STOP, // EOF
     SEQ, // ';'
     RET,
     DECL_VAR,
     DECL_FUNC,
+    REFR_FUNC,
     IF_EN,
     WHILE_EN,
     BRKT_OPN,  // '('
     BRKT_CLS,  // ')'
     SCOPE_OPN, // '{'
     SCOPE_CLS, // '}'
-    ARG_SEQ,
+    COMMA,     // ','
+    ARG_SEQ,   // var a, var t, ...
+    PAR_SEQ,   // a, b, c, ..
+    CALL,
     ASNT, // '='
 
 // arithmetics
@@ -85,7 +91,6 @@ typedef struct {
 } opr_t;
 
 static const opr_t expr_funcs_list[] = {
-    {RET,  "return"},
     {SQRT, "sqrt"},
     {LOG,  "log"},
     {SIN,  "sin"},
@@ -95,6 +100,7 @@ static const opr_t expr_funcs_list[] = {
 };
 
 static const opr_t log_oprs_list[] = {
+    {RET,       "return"},
     {WHILE_EN,  "while"},
     {DECL_FUNC, "func"},
     {DECL_VAR,  "var"},
@@ -103,6 +109,7 @@ static const opr_t log_oprs_list[] = {
     {BRKT_CLS,  ")"},
     {SCOPE_OPN, "{"},
     {SCOPE_CLS, "}"},
+    {COMMA,     ","},
     {ASNT,      "="},
     {SEQ,       ";"}
 };
@@ -115,28 +122,40 @@ enum node_type_t {
 };
 
 typedef union {
-    value_t   val;
-    size_t     id;
-    opr_num_t opr;
+    value_t    val;
+    size_t      id;
+    opr_num_t  opr;
 } node_key_t;
 
 typedef struct node_t node_t;
 struct node_t {
     node_type_t type;
     node_key_t key;
+    size_t pos;
+    size_t len;
     node_t* left;
     node_t* right;
 };
 
 //=============================
 
+class tok_tree_t {
+public:
+    void ctor();
+    void dtor();
 
-node_t* new_node(node_type_t type = VAL, double value = 0);
+    node_t* root;
+    myvec_t<node_t> tokens;
+    stream_t source;
+};
+
+node_t* new_node(node_type_t type = VAL, double value = 0, size_t pos = 0, size_t len = 0);
 node_t* new_fork(node_type_t type, double value, node_t* left = nullptr, node_t* right = nullptr);
 
 int delete_branch(node_t* root);
 void free_node (node_t* node);
 
+node_t* copy_node(node_t* orig);
 node_t* copy_tree(node_t* root);
 // MIND: UB if dst and asnt are vertically related
 bool move_tree(node_t* dst, node_t* asnt);
@@ -151,7 +170,6 @@ bool isparent(node_t* potential_parent, node_t* potential_child);
 void simplify_tree(node_t* root);
 
 const char* opr_num_to_name(opr_num_t num);
-opr_num_t   opr_name_to_num(const char* name);
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*));
 int inorder_route  (node_t* root, void (*node_operation) (node_t*));

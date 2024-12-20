@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -31,6 +32,12 @@ void stream_t::dtor()
     m_init = false;
 }
 
+bool stream_t::eof() const
+{
+    CHECK_INIT
+    return m_cur >= m_buff.size();
+}
+
 size_t stream_t::len() const
 {
     CHECK_INIT
@@ -47,6 +54,12 @@ char* stream_t::see_cur() const
 {
     CHECK_INIT
     return m_buff.see(m_cur);
+}
+
+char* stream_t::see(size_t idx) const
+{
+    CHECK_INIT
+    return m_buff.see(idx);
 }
 
 size_t stream_t::seek (seek_pos_t pos, int shift)
@@ -72,8 +85,7 @@ size_t stream_t::seek (seek_pos_t pos, int shift)
 
     if (new_cur > m_buff.size())
     {
-        ERRMSG("Out of boundaries");
-        return 0;
+        new_cur = m_buff.size();
     }
 
     m_cur = new_cur;
@@ -291,4 +303,15 @@ int stream_t::scan(const char* format, ...) const
     va_end(args);
 
     return ret;
+}
+
+size_t stream_t::skip_space()
+{
+    size_t old = m_cur;
+    size_t size = m_buff.size();
+    while (m_cur < size && isspace(m_buff.at(m_cur)))
+    {
+        m_cur++;
+    }
+    return m_cur - old;
 }
