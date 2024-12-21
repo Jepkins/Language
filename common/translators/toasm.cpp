@@ -4,7 +4,7 @@
 
 static int toasm_rec (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
 
-static int execute_call      (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
+static int translate_call      (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
 static int execute_decl_var  (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
 static int execute_decl_func (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
 static int execute_asnt      (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp);
@@ -55,6 +55,7 @@ static int toasm_rec (node_t* root, stream_t* src, nametable_t* nametab, FILE* a
     }
 
     int ret = 0;
+    char* str = nullptr;
     switch (root->key.opr)
     {
     case SEQ:
@@ -67,13 +68,28 @@ static int toasm_rec (node_t* root, stream_t* src, nametable_t* nametab, FILE* a
         return execute_decl_func(root, src, nametab, asm_fp);
 
     case CALL:
-        return execute_call(root, src, nametab, asm_fp);
+        return translate_call(root, src, nametab, asm_fp);
 
     case RET:
         ret = EXPR(root->left);
         INSTRUCT("pop AX");
         INSTRUCT("ret");
         return ret;
+
+    case PRINT:
+        ret = EXPR(root->left);
+        INSTRUCT("out");
+        return ret;
+
+    case SCAN:
+        str = get_ram_location(root->left, src, nametab);
+        if (!str)
+        {
+            return 1;
+        }
+        INSTRUCT ("in");
+        INSTRUCTA("pop %s", str);
+        return 0;
 
     case SCOPE_OPN:
         nametab->enter_scope();
@@ -169,7 +185,7 @@ static char* get_ram_location(node_t* id, stream_t* src, nametable_t* nametab)
     return ram;
 }
 
-static int execute_call (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp)
+static int translate_call (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp)
 {
     node_t* id = root->left;
     size_t idx = get_id_idx(id, src, nametab);
@@ -186,24 +202,25 @@ static int execute_call (node_t* root, stream_t* src, nametable_t* nametab, FILE
     }
 
     size_t n_arg_provided = get_argn(root->right);
-    size_t n_arg_expected = get_argn(decl->left->right); // FUCK
+    size_t n_arg_expected = get_argn(decl->left->right); // FUCK: breaks if default values
+
     if (n_arg_provided != n_arg_expected)
     {
         SNTXERRA("call of %.*s does not match expected number of parameters (expected %zu)", (int) id->len, src->see(id->pos), n_arg_expected);
         return 1;
     }
 
-    size_t my_size = nametab->size() - nametab->last_size();
-    INSTRUCTA("mov BX BX+%zu", my_size);
+    size_t my_size = nametab->size() - nametab->glob_cnt();
 
     int ret = 0;
     node_t* arg_seq = root->right;
     for (size_t i = 0; i < n_arg_provided; i++)
     {
         ret += EXPR(arg_seq->left);
-        INSTRUCTA("pop [BX+%zu]", i);
+        INSTRUCTA("pop [BX+%zu]", i + my_size);
         arg_seq = arg_seq->right;
     }
+    INSTRUCTA("mov BX BX+%zu", my_size);
 
     INSTRUCTA("call :%.*s", (int) id->len, src->see(id->pos));
     INSTRUCT("push BX");
@@ -303,16 +320,19 @@ static int expr_to_stack (node_t* root, stream_t* src, nametable_t* nametab, FIL
 
 static int expr_to_stack_opr (node_t* root, stream_t* src, nametable_t* nametab, FILE* asm_fp)
 {
-    int ret =   expr_to_stack(root->left,  src, nametab, asm_fp) +
-                expr_to_stack(root->right, src, nametab, asm_fp);
+    int ret = 0;
+    if (root->key.opr == CALL)
+    {
+        ret = translate_call(root, src, nametab, asm_fp);
+        INSTRUCT("push AX");
+        return ret;
+    }
+
+    ret =   expr_to_stack(root->left,  src, nametab, asm_fp) +
+            expr_to_stack(root->right, src, nametab, asm_fp);
 
     switch (root->key.opr)
     {
-    case CALL:
-        ret += execute_call(root, src, nametab, asm_fp);
-        INSTRUCT("pop AX");
-        return ret;
-
     case ADD:
         INSTRUCT("add");
         return ret;
@@ -362,7 +382,7 @@ static int expr_to_stack_opr (node_t* root, stream_t* src, nametable_t* nametab,
         return ret;
 
     default:
-        ERRMSG("opr = <wtf?>");
+        ERRMSGA("opr = <wtf?>, num = %d\n", root->key.opr);
         return ret + 1;
     }
 }
@@ -373,6 +393,7 @@ static size_t get_argn (node_t* seq)
 
     while (seq)
     {
+        cnt++;
         seq = seq->right;
     }
     return cnt;

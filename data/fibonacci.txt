@@ -1,0 +1,26 @@
+func fib(var a, var b, var n)
+{
+    var c = a + b;
+    if (sqrt(n*n) - n)
+    {
+        return fib(b, c, n - 1);
+    };
+    return c;
+}
+
+func main ()
+{
+    var n;
+    scan n;
+
+    n = n - 3;
+
+    if (sqrt(n*n) - n)
+    {
+        print 1;
+        return 0;
+    };
+
+    print fib(1, 1, n);
+    return 0;
+}

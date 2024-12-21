@@ -32,6 +32,8 @@ static node_t* try_Scope    (myvec_t<node_t>* tokens, size_t* pos, importance_t 
 static node_t* try_OPR      (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
 static node_t* try_RET      (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
 static node_t* try_Asnt     (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
+static node_t* try_Print    (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
+static node_t* try_Scan     (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
 static node_t* try_IF       (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
 static node_t* try_WHILE    (myvec_t<node_t>* tokens, size_t* pos, importance_t imp = SOFT);
 
@@ -44,7 +46,6 @@ static node_t* try_Expr_func(myvec_t<node_t>* tokens, size_t* pos, importance_t 
 
 node_t* build_tree(myvec_t<node_t>* tokens)
 {
-    err_ocrd = false;
     size_t pos = 0;
     node_t* root = try_Glob(tokens, &pos, FORCE);
 
@@ -122,12 +123,7 @@ static node_t* try_Decl_func (myvec_t<node_t>* tokens, size_t* pos, importance_t
     }
     NEXT
 
-    node_t* pars = try_Par_list(tokens, pos, FORCE);
-    if (!pars)
-    {
-        delete_branch(decl);
-        return nullptr;
-    }
+    node_t* pars = try_Par_list(tokens, pos, SOFT);
     decl->left->right = pars;
 
     if (!CH_OPR(BRKT_CLS))
@@ -374,6 +370,14 @@ static node_t* try_OPR (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
     {
         return opr;
     }
+    else if ((opr = try_Print(tokens, pos)))
+    {
+        return opr;
+    }
+    else if ((opr = try_Scan(tokens, pos)))
+    {
+        return opr;
+    }
     else
     {
         SNTXERR("Expected operator")
@@ -394,6 +398,38 @@ static node_t* try_RET (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
         return nullptr;
     }
     return new_fork(OPR, RET, expr);
+}
+
+static node_t* try_Print (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
+{
+    if (!CH_OPR(PRINT))
+    {
+        SNTXERR("expected 'print'")
+    }
+    NEXT
+
+    node_t* expr = try_Expr(tokens, pos, FORCE);
+    if (!expr)
+    {
+        return nullptr;
+    }
+    return new_fork(OPR, PRINT, expr);
+}
+
+static node_t* try_Scan (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
+{
+    if (!CH_OPR(SCAN))
+    {
+        SNTXERR("expected 'SCAN'")
+    }
+    NEXT
+
+    node_t* expr = try_Expr(tokens, pos, FORCE);
+    if (!expr)
+    {
+        return nullptr;
+    }
+    return new_fork(OPR, SCAN, expr);
 }
 
 static node_t* try_Asnt (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
@@ -649,7 +685,7 @@ static node_t* try_Expr_func (myvec_t<node_t>* tokens, size_t* pos, importance_t
     if (!CH_OPR(BRKT_CLS))
     {
         delete_branch(arg);
-        SNTXERR_FORCE("Expected '('")
+        SNTXERR_FORCE("Expected ')'")
     }
     NEXT
 

@@ -16,6 +16,8 @@ enum opr_num_t {
 
 // logic
     STOP, // EOF
+    SCAN,
+    PRINT,
     SEQ, // ';'
     RET,
     DECL_VAR,
@@ -65,6 +67,8 @@ static const opr_t expr_funcs_list[] = {
 static const opr_t log_oprs_list[] = {
     {RET,       "return"},
     {WHILE_EN,  "while"},
+    {PRINT,     "print"},
+    {SCAN,      "scan"},
     {DECL_FUNC, "func"},
     {DECL_VAR,  "var"},
     {IF_EN,     "if"},

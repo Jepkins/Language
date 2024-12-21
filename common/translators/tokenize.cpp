@@ -223,8 +223,9 @@ static bool try_arithm  (stream_t* src, myvec_t<node_t>* tokens)
         return true;
 
     case '-':
-        if (tokens->see(tokens->size() - 1)->type != OPR)
+        if (tokens->see(tokens->size() - 1)->type != OPR || tokens->see(tokens->size() - 1)->key.opr == BRKT_CLS)
             ADD_TOK(OPR, SUB, CUR, 1);
+
         else
             ADD_TOK(OPR, MIN, CUR, 1);
 
