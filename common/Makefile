@@ -17,7 +17,7 @@ GLOBAL_INCLUDES = $(addprefix $(CURRENT_DIR)/, $(SUBDIRS))
 CFLAGS += $(LOCAL_INCLUDES)
 
 all: $(addprefix ../, $(OBJECTS))
-	@echo $(CURRENT_DIR): done
+	@echo "\e[0;32m$(CURRENT_DIR): done\e[0m"
 
 -include $(DEPS)
 

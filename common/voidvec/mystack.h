@@ -12,7 +12,7 @@ public:
     void   dtor();
     int    push(T value);
     T      pop();
-    T      top();
+    T      top()  const;
     size_t size() const;
     int    shrink_to_fit();
 private:
@@ -50,7 +50,7 @@ T mystack_t<T>::pop()
 }
 
 template <typename T>
-T mystack_t<T>::top()
+T mystack_t<T>::top() const
 {
     if(m_vvec.size() == 0)
     {

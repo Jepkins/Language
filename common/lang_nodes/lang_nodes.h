@@ -10,44 +10,7 @@
 //============================
 typedef double value_t;
 //============================
-enum id_type_t {
-    VAR,
-    FUNC
-};
 
-typedef struct {
-    id_type_t type;
-    const char* name;
-    size_t len;
-} nametable_entry_t;
-
-#define NOT_FOUND -1lu
-
-enum add_status_t{
-    ADDED,
-    ALREADY_PRESENT,
-    INVALID_NAME
-};
-
-class nametable_t {
-public:
-    void ctor();
-    void dtor();
-    const char* name(size_t idx) const;
-    id_type_t   type(size_t idx) const;
-    size_t      len (size_t idx) const;
-    size_t find_by_name(const char* name) const;
-    add_status_t add(const char* name, id_type_t type);
-    void enter_scope();
-    void exit_scope();
-
-private:
-    myvec_t<nametable_entry_t> m_arr;
-    mystack_t<size_t> m_prev_scope_sizes;
-    size_t m_scope;
-    bool m_init;
-};
-//=============================
 enum opr_num_t {
     UNKNOWN_OPR,
 

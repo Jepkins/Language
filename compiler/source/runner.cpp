@@ -47,11 +47,10 @@ int compile(const char* source_file, const char* asm_file)
     dmp.start("./dumps");
     dmp.new_dump(&tree); // TEMP
     dmp.end();
-//
-//     int ret = tree_to_asm(tree.root, out_fp);
+
+    int ret = tree_to_asm(tree.root, &tree.source, out_fp);
+
     tree.dtor();
     fclose(out_fp);
-//
-//     return ret;
-return 0; // TEMP
+    return ret;
 }

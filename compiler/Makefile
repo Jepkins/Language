@@ -14,7 +14,7 @@ DEPS = $(addprefix ../, $(addsuffix .d, $(basename $(OBJECTS))))
 CFLAGS += $(addprefix -I, $(INC_DIR)) $(COMMON_INCLUDES)
 
 all: $(addprefix ../, $(OBJECTS))
-	@echo $(CURRENT_DIR): done
+	@echo "\e[0;32m$(CURRENT_DIR): done\e[0m"
 
 -include $(DEPS)
 

@@ -80,8 +80,8 @@ bool tokenize(stream_t* src, myvec_t<node_t>* tokens)
         }
 
         if (!src->eof())
-        { // FUCK: debug info
-            ERRMSG("ERROR");
+        { // FUCK: better debug
+            ERRMSGA("ERROR: unknown token: %.5s", src->see_cur());
             has_err = true;
             src->seek(CUR_SEEK, 1);
         }

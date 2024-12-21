@@ -1,5 +1,4 @@
 #include <ctype.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include "macro_helper.h"
@@ -89,7 +88,6 @@ size_t stream_t::seek (seek_pos_t pos, int shift)
     }
 
     m_cur = new_cur;
-    return new_cur;
 }
 
 size_t stream_t::in_c (char c)
@@ -207,102 +205,6 @@ size_t stream_t::out_file (FILE* fp)
     }
 
     return len;
-}
-
-int stream_t::ovw_c (char c)
-{
-    CHECK_INIT
-
-    if (m_cur >= m_buff.size())
-    {
-        m_buff.pushback(c);
-        m_cur++;
-
-        PUT_LT
-
-        return EOF;
-    }
-
-    int old_c = m_buff.at(m_cur);
-
-    *m_buff.see(m_cur) = c;
-
-    if (do_autoshift)
-    {
-        m_cur++;
-    }
-
-    return old_c;
-}
-
-size_t stream_t::ovw_str (const char* src, size_t maxlen)
-{
-    CHECK_INIT
-
-    if (src == nullptr)
-    {
-        ERRMSG("src == nullptr");
-    }
-
-    size_t len = strnlen(src, maxlen);
-
-    if (m_cur + len > m_buff.size())
-    {
-        m_buff.resize(m_cur + len);
-    }
-
-    char* pos = m_buff.see(m_cur);
-    memcpy(pos, src, len);
-
-    PUT_LT
-
-    if (do_autoshift)
-    {
-        m_cur += len;
-    }
-
-    return len;
-}
-
-size_t stream_t::ovw_file (FILE* fp)
-{
-    CHECK_INIT
-
-    if (fp == nullptr)
-    {
-        ERRMSG("fp == nulptr!");
-        return 0;
-    }
-
-    long init_pos = ftell(fp);
-    fseek(fp, 0, SEEK_END);
-    size_t len = (size_t)ftell(fp);
-    fseek(fp, init_pos, SEEK_SET);
-
-    if (m_cur + len > m_buff.size())
-    {
-        m_buff.resize(m_cur + len);
-    }
-
-    fread(m_buff.see(m_cur), sizeof(char), len, fp);
-
-    PUT_LT
-
-    return len;
-}
-
-int stream_t::scan(const char* format, ...) const
-{
-    CHECK_INIT
-
-    va_list args;
-    va_start(args, format);
-
-    int ret = vsscanf(m_buff.see(m_cur), format, args);
-
-    va_end(args);
-
-    return ret;
 }
 
 size_t stream_t::skip_space()

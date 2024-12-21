@@ -30,13 +30,6 @@ public:
     size_t out_str  (char* dst, size_t maxlen = -1lu); // Writes up to '\0' by default
     size_t out_file (FILE* fp); // fwrite analog, writes from current position
 
-    int    ovw_c    (char c); // overwrite
-    size_t ovw_str  (const char* src, size_t maxlen = -1lu); // Reads up to '\0' by default
-    size_t ovw_file (FILE* fp);
-
-    int scan (const char* format, ...) const; // FUCK: make autoshift
-    // FUCK: make print
-
     size_t skip_space();
 
     bool do_autoshift; // true by default

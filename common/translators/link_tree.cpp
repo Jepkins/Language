@@ -143,7 +143,16 @@ static node_t* try_Decl_func (myvec_t<node_t>* tokens, size_t* pos, importance_t
         delete_branch(decl);
         return nullptr;
     }
-    decl->right = scope;
+
+    if (scope->left->left)
+    {
+        move_child(scope, scope->left->left); // gets rid of ;{}
+        decl->right = scope;
+    }
+    else
+    {
+        delete_branch(scope);
+    }
 
     return decl;
 }
@@ -244,7 +253,8 @@ static node_t* try_Par_list (myvec_t<node_t>* tokens, size_t* pos, importance_t 
     {
         return nullptr;
     }
-    decl->key.opr = PAR_SEQ;
+    decl = new_fork(OPR, SEQ, decl);
+    node_t* root = decl;
 
     while (CH_OPR(COMMA))
     {
@@ -255,11 +265,11 @@ static node_t* try_Par_list (myvec_t<node_t>* tokens, size_t* pos, importance_t 
             delete_branch(decl);
             return nullptr;
         }
-        ret->key.opr = PAR_SEQ;
-        ret->right = decl;
+        ret = new_fork(OPR, SEQ, ret);
+        decl->right = ret;
         decl = ret;
     }
-    return decl;
+    return root;
 }
 
 static node_t* try_Expr_list (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
@@ -269,7 +279,8 @@ static node_t* try_Expr_list (myvec_t<node_t>* tokens, size_t* pos, importance_t
     {
         return nullptr;
     }
-    decl->key.opr = ARG_SEQ;
+    decl = new_fork(OPR, SEQ, decl);
+    node_t* root = decl;
 
     while (CH_OPR(COMMA))
     {
@@ -280,11 +291,11 @@ static node_t* try_Expr_list (myvec_t<node_t>* tokens, size_t* pos, importance_t
             delete_branch(decl);
             return nullptr;
         }
-        ret->key.opr = ARG_SEQ;
-        ret->right = decl;
+        ret = new_fork(OPR, SEQ, ret);
+        decl->right = ret;
         decl = ret;
     }
-    return decl;
+    return root;
 }
 
 static node_t* try_Scope (myvec_t<node_t>* tokens, size_t* pos, importance_t imp)
